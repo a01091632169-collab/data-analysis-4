@@ -17,6 +17,7 @@ def dp(name):
 
 
 MCT = dp("10_mct_tool.csv")  # 40행 6열 오늘 쓰는 유일한 데이터 파일
+## dp는 파일의 경로를 찾아주는 함수이고 MCT는 그 경로를 저장한 변수
 
 # ==============================
 # 0. 리스트로는 왜 안 되나 - 곱셈이 곱셈이 아닌 장면
@@ -30,9 +31,9 @@ temps2 = [5, 6, 7, 8]
 
 doubled = []  # for문 돌려서 추가할 담을 바구니 만들기
 for t in temps:
-    doubled.append(t * 2)
+    doubled.append(t * 2)  ## for문으로 곱하면 안의 값들이 계산되어서 리스트에 저장
 print(doubled)
-print(temps * 2)
+print(temps * 2)  ## 그냥 곱하면 리스트안에서 복제
 # 같은 일을 배열로 해 보기
 print("[0-1] 같은 일을 배열로")
 arr = np.array(temps)
@@ -71,8 +72,10 @@ print("배열 곱 가능? : ", arr * arr2)
 print("=" * 60)
 print("[1] 리스트와 배열은 무엇이 다른가")
 print("type(temps):", type(temps).__name__)
-print("type(arr):", type(arr).__name__)
-print("arr.dtype:", arr.dtype)
+## .__name__ 는 자료형의 이름만 문자열로 꺼내는 것
+## 만약 type(temps)만 있었다면 <class 'list'> 이런식으로 출력됨. 뒤에 .__name__ 을 써서 list만 출력됨
+print("type(arr):", type(arr).__name__)  ## arr 자체가 뭔지 > ndarray
+print("arr.dtype:", arr.dtype)  ## arr 안의 값이 어떤 자료형인지 > float64
 
 # 결정적인 차이 하나 - 리스트는 아무거나 섞어 담고, 배열은 못 담음
 box = [1, 2.5, "삼십"]
@@ -112,7 +115,7 @@ print("    np.zeros(3)            :", np.zeros(3))
 print("    np.ones(3)             :", np.ones(3))
 print("    np.full(3, 7)          :", np.full(3, 7))
 
-# 끝 값이 들어가느냐 안 들어가느냐.
+# 끝 값이 들어가느냐 안 들어가느냐. ## arange는 안드가고 linspace는 들어감
 print()
 print("[2-1] 끝값이 포함되나")
 print("    np.arange(0, 12, 3)   :", np.arange(0, 12, 3), "<- 12 가 없습니다")
@@ -158,6 +161,7 @@ print("[3-1] 나눗셈은 자료형을 바꿉니다")
 odd = np.array([7, 8])
 print("    np.array([7, 8])     :", odd, "/ dtype", odd.dtype)
 print("    np.array([7, 8]) / 2 :", odd / 2, "/ dtype", (odd / 2).dtype)
+## 덧셈해도 바뀌는데? 계산하면 바뀌는듯(내가 임의로 배열안 원소를 지정해서 바꾸는건 안되고 계산으로는 가능한듯)
 
 # =====================================================
 # 4. astype - 자료형 바꾸기. 반올림이 아니라 버림입니다. (함정2)
@@ -246,7 +250,9 @@ print()
 print("[6-1] 개수가 안 맞으면")
 try:
     seq.reshape(5, 3)  # 12개를 15칸에 넣으라는 말이 됩니다
-except ValueError as e:
+except (
+    ValueError
+) as e:  ## try 블록에서 ValueError가 나면, 그 오류를 e에 담고 아래 print()를 실행
     print("    seq.reshape(5, 3) :", type(e).__name__, "-", e)
 print("    12 는 3x4, 2x6, 1x12 로는 접히고 5x3 = 15 로는 안 접힙니다")
 
@@ -278,7 +284,8 @@ with open(MCT, encoding="utf-8-sig") as f:
 print("    열 이름:", head)
 print(
     "    공구번호 종류:",
-    np.unique(full[:, 0]),
+    np.unique(full[:, 0]),  ##모든 행, 첫번째 열을 full[:,0]
+    ##같은 공구번호는 한 번씩만 남기고, 번호를 오름차순으로 정렬 (unique 의미)
     "->",
     len(np.unique(full[:, 0])),
     "가지",
@@ -286,7 +293,7 @@ print(
 
 mct = np.loadtxt(
     MCT, delimiter=",", skiprows=1, usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig"
-)
+)  ##앞의 full은 다읽는거. 여기 mct는 인덱스1~5번열 만 읽는 것
 cols = head[1:]  # 열 이름도 공구번호를 뺀 5개로 맞춥니다
 print("    공구번호를 뺀 배열:", mct.shape, "/ 열 이름", cols)
 print("    앞 3줄")
@@ -307,6 +314,8 @@ except ValueError as e:
     print("    loadtxt    :", type(e).__name__, "-", e)
 print("    genfromtxt :")
 print(np.genfromtxt(sample, delimiter=","))
+## np.genfromtxt()는 CSV 같은 텍스트 파일에서 데이터를 읽어 NumPy 배열로 만드는 함수
+## 빈칸있으면 nan으로 읽음
 
 # =================================
 # 실습 1 - 전류 40개를 배열로 다루기
@@ -317,7 +326,7 @@ print(np.genfromtxt(sample, delimiter=","))
 # 1 - np.array로 측정 순번 0~39를 만드세요. 앞 5개와 뒤3개, shape, dtype를 찍으세요.
 print("[실습1]전류 40개를 배열로 다루기")
 no = np.arange(40)
-print("측정순번:", no[:5], no[-3], no.shape, no.dtype)
+print("측정순번:", no[:5], no[-3:], no.shape, no.dtype)
 # 2 - 10_mct_tool.csv에서 전류 열(3번 열)만 배열로 읽어 앞 5개를 찍으세요.
 cur1 = np.loadtxt(MCT, delimiter=",", skiprows=1, usecols=(3), encoding="utf-8-sig")
 print("전류 앞 5개", cur1[:5])
@@ -355,7 +364,7 @@ print("    mct[:, 2][:5] :", cur[:5], "<- 전류 열에서 앞 5개")
 print("    mct[-1]       :", mct[-1], "<- 마지막 줄")
 print("    cur[1:4]      :", cur[1:4], "<- 1번부터 3번까지 (4번은 빠집니다)")
 print("    cur[::10]     :", cur[::10], "<- 10칸씩 건너뛰며")
-print("    mct[:, 1:3][:3]")
+print("    mct[:, 1:3][:3]")  ##모든행 1열~2열, 앞에서3줄>> (3,2)행렬 출력
 print(mct[:, 1:3][:3])
 
 print()
@@ -398,7 +407,7 @@ try:
 except ValueError as e:
     print("    three + [1, 2]    :", type(e).__name__, "-", e)
 # 브로드캐스팅으로 실제로 하는 일 두 가지를 해 봅니다. 둘 다 현장에서 매일 씁니다.
-# cur.min  cur.max cur.mean() cur.std() 가 나옵니다.
+# cur.min  cur.max cur.mean() cur.std() 가 나옵니다. ## cur은 전체행의 전류열이라고 앞에서 정의
 # 지금은 2를 넘는 것만 골라 찍었다로 읽으면 됩니다. 몰라도 안 막힘.
 print()
 print("[9-1] 전류를 0~1 사이로 옮기기 (최소-최대 정규화)")
@@ -566,8 +575,12 @@ print(
 print("=" * 60)
 print("[13] axis - 어느 방향으로 재는가")
 print("    mct.shape:", mct.shape, "<- 40줄 5열")
-down = mct.mean(axis=0)  # 줄 방향으로 훑어 없앰 -> 열별 평균 5개
-across = mct.mean(axis=1)  # 칸 방향으로 훑어 없앰 -> 행별 평균 40개
+down = mct.mean(
+    axis=0
+)  # 줄 방향으로 훑어 없앰 -> 열별 평균 5개 ##행( ㅣㅣㅣㅣㅣ)으로 훑음 > 5개
+across = mct.mean(
+    axis=1
+)  # 칸 방향으로 훑어 없앰 -> 행별 평균 40개 ##열(-)로 훑음 > 40개
 print("    mct.mean(axis=0) -> 값", len(down), "개")
 for i in range(len(cols)):
     print(f"        {cols[i]:<6} {down[i]:>10.2f}")
@@ -582,6 +595,7 @@ print(
 print()
 print("[13-1] 바꿔 쓰면 어떻게 되나")
 print("    열별 평균 첫 값(사이클타임):", round(down[0], 2))
+# down이 세로방향으로 훑는거니깡 down[0]은 1열 훑기
 print("    행별 평균 첫 값(첫 줄)     :", round(across[0], 2))
 print("    첫 줄:", mct[0])
 print("    손으로 검산:", round(mct[0].sum() / 5, 2), "<- 행별 평균 첫 값과 같습니다")
@@ -646,6 +660,10 @@ print("    NumPy      :", cur.mean())
 # 11번에서 "회전수가 떨어지고 전류가 올라간 순간에 토크가 튀었다"를 두 줄로 봤습니다.
 # 이번엔 두 줄이 아니라 40줄 전체로 확인하세요. 그리고 축을 한 번 확인합니다.
 #
+# cyc = mct[:, 0]  # 사이클타임
+# tmp = mct[:, 1]  # 온도
+# rpm = mct[:, 3]  # 회전수
+# tq = mct[:, 4]  # 토크
 # 1. 토크가 100 넘는 줄을 통째로 꺼내고 몇 건인지 세세요.
 print("토크가 100 넘는 줄의 건 수: ", (tq > 100).sum())
 # 2. 그 줄들의 회전수와 전류를 전체 평균과 나란히 찍으세요.
@@ -667,8 +685,14 @@ print(
     tq[rpm >= 4000].mean(),
 )
 # 4. 열별 평균과 행별 평균의 "개수"를 찍어 어느 쪽이 열별인지 확인하세요.
+down = mct.mean(axis=0)
+across = mct.mean(axis=1)
+print("파일의 구조", mct.shape)  # 40행5열
+print("열 별 평균 개수", len(down))  # 5
+print("행 별 평균 개수", len(across))  # 40
 # 5. 검산 두 줄 - 줄 수의 합, 그리고 토크 합계의 합.
-
+print("줄 수의 합", len(down) + len(across))
+print("토크 합계의 합", mct[:, 4].sum())
 
 # =====================================================================
 # 마무리 - 오늘 세운 것

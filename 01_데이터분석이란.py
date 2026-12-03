@@ -54,11 +54,13 @@ with open(LOT, encoding="utf-8-sig") as f:
     r = csv.reader(f)
     header = next(
         r
-    )  # 첫 줄은 열 이름이라 따로 꺼냄(r에서 다음 행 하나를 꺼내고, 읽는 위치를 그다음 행으로 넘김)
+    )  # 첫 줄은 열 이름이라 따로 꺼냄(r에서 행 하나를 꺼내고, 읽는 위치를 그다음 행으로 넘김)
     rows = list(r)  # 나머지가 데이터 (첫줄뺀 나머지)
 ### 헤더변수 줄에서 처음 호출했으나까 첫 열을 헤더에 꺼내서 저장. 이제 파일 읽을 때 그다음줄부터 > 그다음줄부터 rows변수에 저장됨
 
-temps = [float(row[2]) for row in rows]  # 3번째 칸(온도)를 숫자로 바꿔 모음
+temps = [
+    float(row[2]) for row in rows
+]  # 3번째 칸(온도)를 숫자로 바꿔 모음 ## 온도값 리스트
 ### 원래 표안의 값들은 문자열값. 그래서 한 행(row)씩 훑으면서 3번째열(3번째칸)을 실수형으로 바꿈
 print("2) 리스트 컴프리헨션: ", temps[:5], "...총", len(temps), "개")
 print(
@@ -98,13 +100,14 @@ print(
 kinds = {}  # 딕셔너리로 개수 세기
 for row in rows:
     kinds[row[1]] = kinds.get(row[1], 0) + 1  # 행마다 2번째 열 로트A/B/C 갯수를 셈
+## 딕셔너리 사용법 : 딕셔너리이름[키이름]=값 >> 이러면 키랑 값이 저장됨
 ## get으로 지금까지의 갯수를 셈.그리고 뒤에 1더함
 # .get(키 ,0) = 없으면 0으로 시작
 print(
     "7) 딕셔너리로 세기:",
     kinds,
     "| set으로 종류만",
-    sorted(set(row[5] for row in rows)),
+    sorted(set(row[5] for row in rows)),  # 5번째 열의 값의 종류 출력
 )  ## 첫 번째 데이터 행부터 한 줄씩 훑으면서 2열의 값별로 개수를 셈. 처음 보는 항목은 키와 값 1이 바로 추가
 
 # ===========
@@ -208,7 +211,7 @@ for row in rows:
 # 종류가 정해지면 뒤의 거의 모든 게 다라서 정해짐.
 # 쓸 수 있는 모델도, 잘됐는지 재는 방법도 다름.
 # 분류는 "몇 개 맞혔나"로 재고, 회귀는 "얼마나 빗나갔나"로 잼.
-# 이걸 섞으면 계산은 돌아가는데 겨로가가 아무 뜻이 없어짐.
+# 이걸 섞으면 계산은 돌아가는데 결과가 아무 뜻이 없어짐.
 # 그래서 코드를 한 줄쓰기 전에 "내 정답 칸이 어느 쪽인가"를 먼저 봄.
 
 # 같은 파일인데 어느 칸을 정답으로 삼느냐에 따라 분류 문제도 되고 회귀 문제도 됨.
@@ -258,12 +261,23 @@ roles = {
     "OP값": "센서 시계열",
     "CP값": "센서 시계열",
     "상태": "품질 상태 라벨",
-}
+}  # roles 라는 이름의 딕셔너리 만들어서 안에 키랑 값을 매핑해놓음
 for i in range(len(header)):
     kinds = set(
         row[i] for row in rows
     )  # 그 열의 값만 모음. set이라서 중복은 한 번만 남음
     print(f"{header[i]:<6} 종류 {len(kinds):>3}가지 {roles[header[i]]}")
+## f-string(변수(숫자)랑 문자 같이 출력)에서는 변수를 중괄호안에 넣어서 출력
+
+## 헤더개수(열 개수)만큼 한열씩 반복해서 출력하는 것
+## 첫번째 0열(측정시각) 정보 출력 > 0열을 0행부터 끝행까지 훑으면서 중복되지 않은 값(set때문)이 딕셔너리에 저장됨
+## 딕셔너리는 row[0]딕셔너리가 kinds라는 이름으로 총 15종류의 값이 저장되고 print에 의해 출력되고,
+## row[1]딕셔너리가 kinds라는 이름으로 총 3가지 값이 저장되고 print에 의해 출력되고.. 이걸 헤더 갯수 만큼 반복
+## for문에서 print까지 실행되고 헤더 개수만큼 반복되는 것.
+## (딕셔너리를 여러개 저장해서 한번에 출력이 아니라 하나 저장, 하나 출력을 헤더 갯수(rows개수)만큼 반복)
+
+## 그냥 print(roles) 하면 {'측정시각': '센서시계열(시간축)' ,'배치': '공정조건', ...} 이런식으로 딕셔너리가 출력됨
+## 위에서는 키랑 값을 따로, 문자열들이랑 같이 출력해서 복잡한것
 
 # =====================================================================
 # 5. 눈으로 보면 모르는 것이, 재면 보입니다.
@@ -314,7 +328,11 @@ print("평균에서 떨어진 거리의 평균:", round(spread, 2))
 # 같은 계산을 배치마다 세 번 해야 하나, 함수로 만들어 둡니다. 추후 빠른 수정을 위해 복붙보다는 함수를 써야한다.
 
 
-def stat(value):
+def stat(value):  ## value 라는 매개변수를 쓰는 함수
+    ## 매개변수가 없으면 함수는 호출해서 프린트하기만하는 상황에따라 바뀌는게 아니라 같은 문장호출밖에 못함
+    ## 아래는 매개변수들이 들어간 함수내용. 함수안에 들어간 여러식들. 호출하면 저 값들에 매개변수 값이 대입되어 저장됨
+    ## 저장된 변수들을 return 했을 때, return에서 호출한 변수들을 출력해줌
+    ## 만약에 count avg top... 들을 함수안에서 정의했지만 return에서 count만 호출하면 나머지 내용은 계산은 되지만 호출은 안되어 의미없음.
     """
     숫자 리스트를 받아 개수, 평균, 최대, 최소, 범위, 흔들림을 딕셔너리로 돌려줍니다.
     왜 딕셔너리로 돌려주나 - 값 여섯 개를 튜플로 돌려주면 받는 쪽에서 순서를 기억해야 합니다.
@@ -342,7 +360,7 @@ def stat(value):
     }  # return은 앞서 구한 count, avg, top, low, span, spread를 딕셔너리로 반환한다.
 
 
-#
+## 위의 경우 def stat (값에 해당하는 리스트) 이렇게 호출하면 함수안의 변수들이 다 계산되어 출력된다.
 
 
 print("=" * 60)
@@ -354,18 +372,26 @@ print("[6] 배치별로 온도를 재 봅시다.")  # Numpy,Pandas로 딸깍으�
 
 # 방법 2)
 lots = ("로트A", "로트B", "로트C")  # 돌릴 배치 이름 세개
-for lot in lots:
+for lot in (
+    lots
+):  ## 2중 for문. 로트A일때 아래 실행. B일때 실행. C일 때 실행. 총 3번 아래문장들 실행
     picked = []  # 이 배치 줄만 담을 빈 바구니
-    for row in rows:
-        if row[1] == lot:
-            picked.append(row)
+    for row in rows:  ## 예를들어 먼저 lot가 로트A일 때,  파일을 한행씩 훑으면서
+        if row[1] == lot:  ## 각 행마다 index 1번이 lot(로트A)와 같을 때
+            picked.append(row)  ## 그 행을 위에 바구니에 담기
+    ## 근데 행의 인덱스나 인덱스1번 값이 아니라, 행 정보 전체 헤더열갯수만큼 있는 모든 정보가 저장
+    ## 예를들면 로트A인 모든 행정보가 picked= [ [ㅁ,ㅇ,ㄹ,...], [ㅁ,ㅇ,ㅗ,...],[ㅂ,ㅗ,ㄴ],...]이렇게 리스트째로 저장됨
+    ## **그니까 사실상 로트A에 해당하는 행을 다뽑아낸거. 로트A를 뽑고싶은거 **
     lot_temps = []
-    for row in picked:
+    for row in picked:  ## 로트A에 해당하는 행들만 훑으면서 실행
         lot_temps.append(
             float(row[2])
         )  # row[2]는 "861.9"라는 글자 ->861.9라는 float으로(int와 float 사이 사칙연산 X)
-
-    s = stat(lot_temps)
+    ##여기서는 그 리스트들의 row[2]니까 3번째 열에 해당하는 값들을 다 리스트에 넣는것
+    ## 사실상 로트A의 온도값 리스트를 만든 것. 그리고 lot_temps라는 빈 리스트에 추가한 것
+    s = stat(
+        lot_temps
+    )  # 함수호출해서 lot_temps 리스트값들을 아까만든 함수에 넣어서 s 라는 변수에 담기
     print(lot, s)
 print("전체", stat(temps))
 
@@ -386,7 +412,11 @@ print("[6-2] 숫자 열 셋의 흔들림 - 위의 세개")
 # 방법 1)
 for name, idx in (("온도", 2), ("OP값", 3), ("CP값", 4)):
     print(
-        name, "흔들림", stat([float(row[idx]) for row in rows])["흔들림"]
+        name,
+        "흔들림",
+        stat([float(row[idx]) for row in rows])["흔들림"],
+        ## 아까 함수를 딕셔너리 형태로 반환하게 만들었으니까,
+        ##  행별로 인덱스 해당 열을 매개변수에 넣고 흔들림이라는 키에 해딩하는 값으로 값을 반환
     )  # 로트 A에 흔들림이 많다. -> 실제 [2-1] 실습을 확인하면 로트A에 승온 상태의 데이터가 존재함을 확인할 수 있다.
 # 방법 2)
 # (1) 온도(3번째 칸 -번호 2)
@@ -427,9 +457,11 @@ print("=" * 60)
 print("[7] 라벨을 보지않고 찾아낸 수상한 줄")
 for k in (2, 3):
     far = [row for row in rows if abs(float(row[2]) - avg) > k * spread]
-    print(f"흔들림 {k}배 초과: {len(far)}건")
+    print(
+        f"흔들림 {k}배 초과: {len(far)}건"
+    )  ##흔들림 2배초과한 행들의 모든열(즉 리스트형태)을 far 이라는 리스트에 저장
 
-    for row in far:
+    for row in far:  ##아래는 far리스트 안의 열정보별로 fstring을 이용해서 출력
         print(
             f"{row[1]}   시간 {row[0]}      온도{row[2]:>6}"
             f"      평균과 차이 {round(float(row[2]) - avg, 2):>6}    상태={row[5]}"
@@ -458,6 +490,8 @@ for k in (2, 3):
 # 온도가 높은 5줄과 낮은 5줄을 뽑아서, 그때 op값이 바뀌었는지 비교한다.
 
 pairs = sorted(((float(row[2]), float(row[3])) for row in rows), reverse=True)
+## [(ㅁ,ㅇ),(ㅇ,ㄴ),(ㅇ,ㅗ)...] 이런식으로 행 갯수만큼 3번째 4번째 열에 해당하는 정보가 튜플로 묶여서 pairs라는 딕셔너리에 저장됨.
+## reverse=True라서 row[2]의 값 기준으로 내림차순으로 정렬됨.
 
 hot = pairs[:5]
 cold = pairs[-5:]
@@ -465,6 +499,7 @@ print("=" * 60)
 print("[8] 온도가 높을 때와 낮을 때의 OP값")
 print("온도 상위 5줄:", hot)
 print("그때 op값 평균:", round(sum(p[1] for p in hot) / 5, 1))
+## hot변수안의 5개 튜플 리스트들의 1번인덱스 즉 op값을 hot안의 튜플갯수만큼 훑으면서 뽑아서 계산
 print("온도 하위 5줄:", cold)
 print("그때 op값 평균:", round(sum(p[1] for p in cold) / 5, 1))
 
@@ -481,16 +516,22 @@ print("[9] 세 배치 x 세 열 = 아홉칸을 표로")
 print(f"{'배치':<5}{'열':<6}{'개수':>5}{'평균':>10}{'최대':>10}{'최소':>10}")
 for lot in {"로트A", "로트B", "로트C"}:
     for name, idx in cols.items():
-        # cols.items()는 딕셔너리를 ("온도",2) 같은 짝으로 하나씩 꺼내줍니다.
+        # cols.items()는 딕셔너리를 ("온도",2) 같은 짝으로 하나씩 꺼내줍니다. ##키랑 값을 같이 꺼내서 name, idx 에 매핑
         # 짝이 두개짜리라서 for 뒤에 변수도 두개(name,ix)를 적습니다.
         vals = []
         for row in rows:
             if row[1] == lot and row[idx] != "":  # 빈칸 방어
-                vals.append(float(row[idx]))
+                ## 첫 실행 예시) 행별로 인덱스1번열값이 로트A고 인덱스2번(cols에 저장한 키랑 값이 idx 2부터니까)이 빈칸이 아닐 때 실행
+                vals.append(
+                    float(row[idx])
+                )  ##딕셔너리에 인덱스2번값(온도) 추가. 그냥 로트A값인 행 골라서 온도를 vals에 추가
         print(
             f"{lot:<5}{name:<5}{len(vals):>5}{round(sum(vals) / len(vals), 2):>10}"
             f"{max(vals):>10}{min(vals):>10}"
         )
+## 첫번째 for에서 로트A, 두번째 for에서 (온도, 인덱스2) 딕셔너리 뽑고, 세번째 for에서 표에서 온도랑 인덱스2 항목을 뽑아서 vals에 추가
+## 이후 두번째 for로 돌아가서 op값과 인덱스3, cp값과 인덱스4 까지 돌려서 로트A에 해당하는 값들 모두 프린트. 로트B 로트C로도 실행
+
 # 20단원부터 쓰게 되는 파일의 열 이름을 미리 열어 봅니다.
 with open(WIDE, encoding="utf-8-sig") as f:
     wide = next(csv.reader(f))
@@ -507,16 +548,19 @@ print("센서 21개를 두개씩 짝지어 비교하면 21x20/2=", 21 * 20 // 2,
 with open(PROC, encoding="utf-8-sig") as f:
     r = csv.reader(f)
     dirty_header = next(r)
-    dirty = list(r)
+    dirty = list(r)  ##헤더 뺀 나머지 행들 전체
 print("=" * 60)
 print("[10] 빈칸이 섞인 파일")
 print("행 수 :", len(dirty), "/ 열 수:", len(dirty_header))
 print("열 이름:", dirty_header)
 
-for i in range(len(dirty_header)):
+##빈칸이 있는 열의 빈칸 세기
+for i in range(len(dirty_header)):  ##열마다 빈칸세니까 열 수만큼 반복
     blank = 0
-    for row in dirty:
-        if row[i] == "":
+    for row in dirty:  ## 행들을 훑으면서
+        if (
+            row[i] == ""
+        ):  ##첫실행이라면 모든행의 1번열을 훑고 빈칸있으면 갯수+1하면서 프린트하고, 열 갯수만큼 반복
             blank += 1
     if blank > 0:
         print(f"빈칸 {blank:>2}개 - {dirty_header[i]}")
@@ -550,6 +594,3 @@ EDA : 그래프의 통계로 데이터를 눈으로 이해합니다.
 EDA (Exploratory Data Analysis) : 탐색적 데이터 분석
     - 모델을 만들기 전에 그래프와 통계 데이터를 "눈으로" 이해하는 단계
 """
-
-
-# dddd
