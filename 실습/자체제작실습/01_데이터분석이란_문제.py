@@ -17,12 +17,13 @@ def dp(name):
             return p
     return os.path.join("data", name)
 
+
 import csv
 
 with open(dp("17_열처리.csv"), encoding="utf-8-sig") as f:
     r = csv.reader(f)
-    header = next(r)      # 첫 줄 = 열 이름
-    rows = list(r)        # 나머지 = 데이터 줄들 (리스트의 리스트)
+    header = next(r)  # 첫 줄 = 열 이름
+    rows = list(r)  # 나머지 = 데이터 줄들 (리스트의 리스트)
 
 # =====================================================================
 # 문제 1. 크기부터 세기
@@ -33,8 +34,8 @@ with open(dp("17_열처리.csv"), encoding="utf-8-sig") as f:
 #   열 이름: ['측정시각', '배치', '온도', 'OP값', 'CP값', '상태']
 print("\n[문제 1]")
 # ↓↓↓ 여기에 코드를 작성하세요 ↓↓↓
-
-
+print("데이터 줄 수:", len(rows), "열 수:", len(header))
+print("열 이름:", header)
 
 
 # =====================================================================
@@ -46,8 +47,22 @@ print("\n[문제 1]")
 #   평균 859.53 / 최대 865.60 / 최소 852.10 / 범위 13.50
 print("\n[문제 2]")
 # ↓↓↓ 여기에 코드를 작성하세요 ↓↓↓
+temps = []
+for row in rows:
+    temps.append(float(row[2]))  ##float안하면 문자열로 읽힘!그래서 필요!!
+# temps = [float(row[2]) for row in rows]
 
-
+avg = sum(temps) / len(temps)
+print(
+    "평균:",
+    round(avg, 2),
+    "최대:",
+    max(temps),
+    "최소:",
+    min(temps),
+    "범위:",
+    max(temps) - min(temps),
+)
 
 
 # =====================================================================
@@ -59,9 +74,11 @@ print("\n[문제 2]")
 #   검산: 44 == 44 -> True
 print("\n[문제 3]")
 # ↓↓↓ 여기에 코드를 작성하세요 ↓↓↓
-
-
-
+kinds = {}
+for row in rows:
+    kinds[row[1]] = kinds.get(row[1], 0) + 1  # get(키이름,초기값) 으로 설정
+    ## 딕셔너리이름[키이름]=값  (딕셔너리 사용형식)
+print(kinds, "전체길이:", len(rows))
 
 # =====================================================================
 # 문제 4. 수상한 줄 찾기
@@ -72,9 +89,9 @@ print("\n[문제 3]")
 #   11:00 로트A 854.3 승온
 print("\n[문제 4]")
 # ↓↓↓ 여기에 코드를 작성하세요 ↓↓↓
-
-
-
+for row in rows:
+    if row[5] != "정상":
+        print("측정시각:", row[0], "배치:", row[1], "온도", row[2], "상태:", row[5])
 
 # =====================================================================
 # 문제 5. 함수로 배치 비교
@@ -86,7 +103,23 @@ print("\n[문제 4]")
 #   로트B {'줄수': 15, '평균': 859.81, '범위': 5.3}
 #   로트C {'줄수': 14, '평균': 860.42, '범위': 8.5}
 print("\n[문제 5]")
+# for i in rows:
+#     if rows["배치"]=="로트A":
+
+
 # ↓↓↓ 여기에 코드를 작성하세요 ↓↓↓
+def stat(batch):
+    aaa = []
+    for row in rows:
+        if batch == row[1]:
+            aaa.append(float(row[2]))  # row[2]가 온도
+    return {
+        "줄수": kinds[batch],
+        "평균": round(sum(aaa) / len(aaa), 2),
+        "범위": round((max(aaa) - min(aaa)), 2),
+    }
 
 
-
+print("로트A", stat("로트A"))
+print("로트B", stat("로트B"))
+print("로트C", stat("로트C"))
